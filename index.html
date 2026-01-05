@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SmartFit AI — Final</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/pose.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="welcomeScreen" class="welcome">
+  <div class="welcome-inner">
+    <h1>SmartFit AI</h1>
+    <p>Your personal virtual fitting assistant</p>
+    <button id="getStartedBtn" aria-label="Get Started">Get Started</button>
+  </div>
+</div>
+
+<!-- SIGN IN SCREEN -->
+<div id="authScreen" class="auth" style="display:none">
+  <div class="auth-inner">
+    <h2 class="auth-title">Sign In</h2>
+
+    <div class="auth-field">
+      <label>Email</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" />
+    </div>
+
+    <div class="auth-field">
+      <label>Password</label>
+      <input id="authPassword" type="password" placeholder="••••••••" />
+    </div>
+
+    <button id="signInBtn">Sign In</button>
+
+    <div class="small-note" style="margin-top:10px">
+      New user? 
+      <a href="#" id="showSignup" style="color:#ffd6ff;text-decoration:none;">Create account</a>
+    </div>
+  </div>
+</div>
+
+<!-- SIGN UP SCREEN -->
+<div id="signupScreen" class="auth" style="display:none">
+  <div class="auth-inner">
+    <h2 class="auth-title">Create Account</h2>
+
+    <div class="auth-field">
+      <label>Name</label>
+      <input id="signupName" type="text" placeholder="Your Name" />
+    </div>
+
+    <div class="auth-field">
+      <label>Email</label>
+      <input id="signupEmail" type="email" placeholder="you@example.com" />
+    </div>
+
+    <div class="auth-field">
+      <label>Password</label>
+      <input id="signupPassword" type="password" placeholder="••••••••" />
+    </div>
+
+    <button id="signupBtn">Sign Up</button>
+
+    <div class="small-note" style="margin-top:10px">
+      Already have an account? 
+      <a href="#" id="backToLogin" style="color:#ffd6ff;text-decoration:none;">Sign in</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="card" id="appCard" aria-label="SmartFit AI App">
+  <h2 class="brand-title">SmartFit AI</h2>
+  <div class="dots">
+    <div id="dot1" class="dot on"></div>
+    <div id="dot2" class="dot"></div>
+    <div id="dot3" class="dot"></div>
+    <div id="dot4" class="dot"></div>
+  </div>
+
+  <section id="step1" class="step active" aria-label="Selection form">
+    <div class="center">
+      <p class="tagline">Your personal virtual fitting assistant</p>
+
+      <div class="field">
+        <label for="height">Enter Height (cm) — optional</label>
+        <input id="height" type="number" placeholder="e.g. 170" inputmode="numeric" />
+      </div>
+
+      <div class="field">
+        <label>Gender</label>
+        <select id="gender" aria-label="Gender">
+          <option value="">Gender</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Category & Item</label>
+        <div class="row">
+          <select id="category" aria-label="Category">
+            <option value="">Category</option>
+            <option value="topwear">Topwear</option>
+            <option value="bottomwear">Bottomwear</option>
+            <option value="ethnic">Ethnic Wear</option>
+            <option value="formal">Formal Wear</option>
+            <option value="sportswear">Sportswear</option>
+            <option value="outerwear">Outerwear</option>
+          </select>
+
+          <select id="item" aria-label="Clothing Item">
+            <option value="">What to size?</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="brand">Brand</label>
+        <select id="brand" aria-label="Brand">
+          <option value="">Select brand</option>
+          <!-- populated dynamically from server -->
+        </select>
+      </div>
+
+      <div class="row actions">
+        <button id="nextToCamera">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="step2" class="step" aria-label="Camera scan">
+    <div class="center">
+      <div class="camera-frame" style="position:relative">
+        <div class="loader" id="loader" title="loading"></div>
+        <video id="camera" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+
+        <svg class="ghost" id="ghostMale" viewBox="0 0 200 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M100 35 c-12 0 -20 10 -20 22 v20 c-18 12 -24 30 -24 48 v70 c0 40 20 90 44 120 c24 -30 44 -80 44 -120 v-70 c0 -18 -6 -36 -24 -48 v-20 c0 -12 -8 -22 -20 -22z"
+                fill="none" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+        <svg class="ghost" id="ghostFemale" viewBox="0 0 200 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+          <path d="M100 35 c-12 0 -20 10 -20 22 v20 c-18 12 -24 30 -24 48 v70 c0 40 20 90 44 120 c24 -30 44 -80 44 -120 v-70 c0 -18 -6 -36 -24 -48 v-20 c0 -12 -8 -22 -20 -22z"
+                fill="none" stroke="#ffd1ff" stroke-width="2"/>
+        </svg>
+
+        <div id="positionGuide"></div>
+        <div class="subtitle" id="subtitle"></div>
+        <div class="status" id="status">Initializing camera &amp; model...</div>
+      </div>
+
+      <div class="row actions">
+        <button id="cancelScan">Cancel</button>
+      </div>
+      <div class="small-note">Stand facing the camera, keep your full body within the guide. Use front lighting for best results.</div>
+    </div>
+  </section>
+
+  <section id="step3" class="step" aria-label="Results">
+    <div class="results">
+      <div class="result-top">
+        <div>
+          <div class="k">Brand</div>
+          <div id="resBrand" class="v">—</div>
+        </div>
+        <div>
+          <div class="k">Item</div>
+          <div id="resItem" class="v">—</div>
+        </div>
+      </div>
+
+      <div id="resSize" class="size-display">—</div>
+      <div id="resFit" class="fit-text">—</div>
+
+      <div class="row actions">
+        <button id="scanAgain">Scan Again</button>
+        <button id="goHome">Home</button>
+      </div>
+      <div class="small-note" id="measSummary"></div>
+    </div>
+  </section>
+
+</div>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
